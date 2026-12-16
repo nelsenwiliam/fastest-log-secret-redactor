@@ -84,6 +84,8 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 const name = readdirSync(inDir)[0];
 let text = readFileSync(inDir + '/' + name, 'latin1');
 text = text.replace(/(?:sk|pk|mfk)_[-\w]{12,}/g, '[KEY]');
-text = redactEmails(text);
+// Cheap guard: with no '@' anywhere the email scan can only return its
+// input, so skip the call (and its closure setup) entirely.
+if (text.includes('@')) text = redactEmails(text);
 text = text.replace(/\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/g, '[CARD]');
 writeFileSync(outDir + '/' + name.replace(/\.in$/, '.out'), text, 'latin1');
